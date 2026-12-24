@@ -2,6 +2,7 @@ import { EnsProfile, NetworkIds, SWR } from '@app/types'
 import useSWR from 'swr'
 import { AlchemyProvider } from '@ethersproject/providers';
 import { getEnsName } from '@app/util';
+import { getEnsText } from '@app/util/ens';
 import { isAddress } from 'ethers/lib/utils';
 
 type Output = {
@@ -23,13 +24,12 @@ export const useEnsProfile = (address: string, avatarOnly?: boolean): SWR & Outp
     const ensProfile = {}
 
     if (ensName) {
-      const ensResolver = await ensProvider.getResolver(ensName);
       const settled = await Promise.allSettled([
-        ensResolver.getText('avatar'),
-        avatarOnly ? new Promise((r) => r('')) : ensResolver.getText('description'),
-        avatarOnly ? new Promise((r) => r('')) : ensResolver.getText('com.twitter'),
-        avatarOnly ? new Promise((r) => r('')) : ensResolver.getText('com.github'),
-        avatarOnly ? new Promise((r) => r('')) : ensResolver.getText('org.telegram'),
+        getEnsText(ensName, 'avatar', ensProvider),
+        avatarOnly ? new Promise((r) => r('')) : getEnsText(ensName, 'description', ensProvider),
+        avatarOnly ? new Promise((r) => r('')) : getEnsText(ensName, 'com.twitter', ensProvider),
+        avatarOnly ? new Promise((r) => r('')) : getEnsText(ensName, 'com.github', ensProvider),
+        avatarOnly ? new Promise((r) => r('')) : getEnsText(ensName, 'org.telegram', ensProvider),
       ]);
       const [avatar, description, twitter, github, telegram] =  settled
       const profileData = { avatar, description, twitter, github, telegram };
